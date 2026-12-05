@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4338ca">
+<link rel="icon" href="icon.svg">
+<title>Réservation Salon</title>
+<style>
+:root{
+  --p:#4f46e5;--pd:#4338ca;--pl:#e0e7ff;
+  --bad:#dc2626;--badl:#fee2e2;--ok:#059669;--okl:#d1fae5;--warn:#b45309;--warnl:#fef3c7;--gray:#64748b;--grayl:#e2e8f0;
+  --t:#0f172a;--m:#64748b;--line:#e2e8f0;--bg:#f1f5f9;--card:#fff;--r:18px;
+}
+@media(prefers-color-scheme:dark){:root{--pl:#312e81;--badl:#4a1414;--okl:#064e3b;--warnl:#4a2f06;--grayl:#263449;--bad:#f87171;--ok:#34d399;--warn:#fbbf24;--t:#f1f5f9;--m:#94a3b8;--line:#263449;--bg:#0b1220;--card:#152033}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--t);font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+#app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:140px}
+.demo{position:sticky;top:0;z-index:10;max-width:520px;margin:0 auto;display:flex;gap:6px;align-items:center;padding:8px 12px;background:#0f172a;color:#cbd5e1;font-size:12px}
+.demo span{margin-right:auto}
+.demo button{border:0;border-radius:8px;padding:7px 12px;background:#1e293b;color:#cbd5e1;font-weight:600;font-size:12px}
+.demo button.on{background:#6366f1;color:#fff}
+
+.hd{background:linear-gradient(135deg,#4338ca,#6366f1 70%,#818cf8);color:#fff;padding:20px 18px 24px;border-radius:0 0 28px 28px}
+.hd h1{margin:0;font-size:22px;font-weight:800}
+.hd .sub{opacity:.88;font-size:14px;margin-top:4px}
+.kp{display:flex;gap:10px;margin-top:16px}
+.kp div{flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:10px 12px}
+.kp b{display:block;font-size:22px;font-weight:800}.kp span{font-size:12px;opacity:.88}
+.card{background:var(--card);border-radius:var(--r);margin:14px 14px 0;padding:16px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.04)}
+.card h2{margin:0 0 12px;font-size:16px;font-weight:700}
+.card h2 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--p);color:#fff;font-size:13px;margin-right:8px}
+.sec{padding:20px 20px 6px;font-weight:700;color:var(--m);font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+
+/* sélection */
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:13px 14px;margin-bottom:10px}
+.opt.on{border-color:var(--p);background:var(--pl)}
+.opt .a{flex:1}.opt b{display:block}.opt small{color:var(--m)}
+.opt .pr{font-weight:800}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.ch{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-weight:600;font-size:14px;color:var(--m)}
+.ch.on{background:var(--p);border-color:var(--p);color:#fff}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.days::-webkit-scrollbar{display:none}
+.dy{flex:none;width:58px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:9px 0;text-align:center}
+.dy small{display:block;color:var(--m);font-size:12px;text-transform:uppercase}.dy b{font-size:19px}
+.dy.on{background:var(--p);border-color:var(--p);color:#fff}.dy.on small{color:#e0e7ff}
+.dy:disabled{opacity:.35}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sl{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 0;font-weight:700}
+.sl.on{background:var(--p);border-color:var(--p);color:#fff}
+label{display:block;font-size:13px;font-weight:600;color:var(--m);margin:4px 0 6px}
+.field{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;font-size:16px;margin-bottom:12px;background:var(--bg);outline:none}
+.field:focus{border-color:var(--p)}
+.btn{border:0;border-radius:14px;padding:15px 16px;font-size:16px;font-weight:700;background:var(--card);color:var(--t);box-shadow:0 1px 2px rgba(15,23,42,.1)}
+.btn.pri{background:var(--p);color:#fff;width:100%}
+.btn.sm{padding:9px 12px;font-size:13px;font-weight:700;border-radius:10px}
+.btn.ok{background:var(--okl);color:var(--ok);box-shadow:none}
+.btn.bad{background:var(--badl);color:var(--bad);box-shadow:none}
+.btn.wa{background:#25d366;color:#fff;box-shadow:none}
+.btn.gr{background:var(--grayl);color:var(--t);box-shadow:none}
+.sum{background:var(--pl);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px;line-height:1.5}
+.done{text-align:center;padding:26px 18px}
+.done .ck{width:64px;height:64px;border-radius:50%;background:var(--okl);color:var(--ok);display:grid;place-items:center;font-size:32px;margin:0 auto 12px;font-weight:800}
+.msg{background:#dcf8c6;color:#111;border-radius:14px 14px 14px 4px;padding:12px 14px;text-align:left;font-size:14px;line-height:1.45;margin:14px 0;white-space:pre-line}
+@media(prefers-color-scheme:dark){.msg{background:#054640;color:#e9edef}}
+
+/* agenda */
+.wk{display:flex;gap:8px;overflow-x:auto;padding:14px 14px 4px;scrollbar-width:none}.wk::-webkit-scrollbar{display:none}
+.wd{flex:none;width:54px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 0;text-align:center;position:relative}
+.wd small{display:block;color:var(--m);font-size:11px;text-transform:uppercase}.wd b{font-size:18px}
+.wd{padding-bottom:6px}
+.wd i{display:block;margin:3px auto 0;width:max-content;min-width:18px;font-style:normal;font-size:10px;line-height:16px;background:var(--pl);color:var(--p);border-radius:8px;padding:0 5px;font-weight:700}
+.wd i.z{background:none;color:transparent}
+.wd.on{background:var(--p);border-color:var(--p);color:#fff}.wd.on small{color:#e0e7ff}.wd.on i{background:#fff}.wd.on i.z{background:none}
+.ap{display:flex;gap:12px;background:var(--card);border-radius:16px;margin:10px 14px 0;padding:12px;box-shadow:0 1px 2px rgba(15,23,42,.06);border-left:5px solid var(--p)}
+.ap.pending{border-left-color:#f59e0b}.ap.confirmed{border-left-color:var(--p)}.ap.done{border-left-color:var(--ok)}.ap.noshow{border-left-color:var(--bad)}.ap.cancelled{border-left-color:var(--gray);opacity:.6}
+.ap .tm{width:48px;flex:none;text-align:center}.ap .tm b{display:block}.ap .tm span{font-size:12px;color:var(--m)}
+.ap .bd{flex:1;min-width:0}.ap .nm{font-weight:700}
+.ap.cancelled .nm{text-decoration:line-through}
+.ss{font-size:13px;color:var(--m);margin-top:2px}
+.chip{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;margin-top:6px}
+.chip.pending{background:var(--warnl);color:var(--warn)}.chip.confirmed{background:var(--pl);color:var(--p)}.chip.done{background:var(--okl);color:var(--ok)}.chip.noshow{background:var(--badl);color:var(--bad)}.chip.cancelled{background:var(--grayl);color:var(--gray)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.brk{margin:10px 14px 0;text-align:center;color:var(--m);font-size:13px;padding:8px;border:1px dashed var(--line);border-radius:12px}
+.empty{padding:34px 20px;text-align:center;color:var(--m);line-height:1.5}
+.fab{position:fixed;bottom:84px;right:max(16px,calc(50% - 244px));background:var(--p);color:#fff;border:0;border-radius:999px;padding:16px 22px;font-weight:700;box-shadow:0 8px 22px rgba(79,70,229,.45);z-index:4}
+
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}.row[data-a]{cursor:pointer}
+.list{background:var(--card);border-radius:var(--r);margin:12px 14px 0;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.info{flex:1;min-width:0}.nm{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;height:110px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%}
+.bars i{display:block;width:100%;max-width:30px;background:var(--p);border-radius:6px 6px 2px 2px;min-height:3px}
+.bars small{font-size:11px;color:var(--m)}
+.big{font-size:30px;font-weight:800}
+.tg{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+.sw{width:46px;height:27px;border-radius:999px;background:var(--grayl);border:0;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on{background:var(--ok)}.sw.on::after{left:22px}
+
+.modal{position:fixed;inset:0;background:rgba(2,6,23,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:22px 18px 26px;max-height:92vh;overflow:auto}
+.sheet h2{margin:0 0 14px;font-size:20px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;border:0;padding:10px 0 9px;font-size:12px;font-weight:600;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button.on{color:var(--p)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;z-index:30}
+</style>
+</head>
+<body>
+<div class="demo"><span>Prototype de démonstration</span><button id="mC" data-a="mode" data-m="client">Vue client</button><button id="mO" data-a="mode" data-m="owner">Vue patron</button></div>
+<div id="app"></div>
+<script>
+const KEY='resa_v1';
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dt=s=>new Date(s+'T12:00:00');
+const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const DJ=['dim','lun','mar','mer','jeu','ven','sam'];
+const DL=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const days=s=>Math.floor((Date.now()-dt(s))/864e5);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const hue=n=>{let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%360;return h};
+const ini=n=>n.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+const av=n=>`<div class="av" style="background:hsl(${hue(n)} 48% 42%)">${esc(ini(n))}</div>`;
+const todayS=()=>ds(new Date());
+const STAT={pending:'À confirmer',confirmed:'Confirmé',done:'Terminé',noshow:'Absent',cancelled:'Annulé'};
+
+function seed(){
+  const A=[];let i=0;
+  const P=[['Hamza Berrada','0661000001'],['Anas El Idrissi','0661000002'],['Mehdi Lahlou','0661000003'],['Reda Skalli','0661000004'],['Ilyas Naciri','0661000005'],['Zakaria Amrani','0661000006'],['Yassine Fassi','0661000007'],['Adam Tounsi','0661000008']];
+  const SV=['s1','s2','s3','s4'],now=new Date();
+  const add=(d,start,svc,staff,p,status)=>A.push({id:'a'+i++,date:ds(d),start,svc,staff,name:p[0],phone:p[1],status});
+  // historique (8 semaines)
+  for(let k=60;k>=1;k--){
+    const d=addDays(now,-k);if(d.getDay()===0)continue;
+    for(let j=0;j<3;j++){
+      const p=P[(k+j*3)%8],st=((k*5+j*3)%9===0)?'noshow':'done';
+      // clients 7 et 8 : pas venus depuis longtemps
+      if((p[1]==='0661000007'||p[1]==='0661000008')&&k<50)continue;
+      add(d,(9+j*3)*60+(k%2)*30,SV[(k+j)%4],j%2?'u2':'u1',p,st);
+    }
+  }
+  const nextOpen=d=>{let x=addDays(d,1);while(x.getDay()===0)x=addDays(x,1);return x};
+  const T=now,T1=nextOpen(now),T2=nextOpen(T1);
+  add(T,9*60,'s1','u1',P[0],'done');add(T,10*60,'s3','u1',P[1],'done');add(T,11*60+30,'s1','u1',P[2],'confirmed');
+  add(T,15*60,'s2','u1',P[3],'pending');add(T,16*60+30,'s1','u1',P[4],'confirmed');
+  add(T,9*60+30,'s3','u2',P[5],'done');add(T,11*60,'s4','u2',P[0],'confirmed');add(T,14*60+30,'s1','u2',P[1],'pending');add(T,17*60,'s3','u2',P[2],'confirmed');
+  add(T1,10*60,'s1','u1',P[3],'confirmed');add(T1,11*60,'s3','u2',P[4],'pending');add(T1,15*60,'s1','u1',P[5],'confirmed');
+  add(T2,9*60+30,'s3','u1',P[1],'pending');add(T2,16*60,'s2','u2',P[0],'confirmed');
+  return{shop:'Barbershop Atlas',phone:'0612345678',cc:'212',open:9,close:19,bFrom:13,bTo:14,
+    services:[{id:'s1',n:'Coupe homme',d:30,p:50},{id:'s2',n:'Barbe',d:30,p:30},{id:'s3',n:'Coupe + barbe',d:60,p:70},{id:'s4',n:'Soin visage',d:60,p:90}],
+    staff:[{id:'u1',n:'Karim'},{id:'u2',n:'Sofiane'}],auto:{eve:true,h2:true},notes:{},appts:A};
+}
+let db=load();
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.appts&&d.services)return d}catch(e){}return seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+const svc=id=>db.services.find(s=>s.id===id)||{id,n:'Prestation',d:30,p:0};
+const stf=id=>db.staff.find(s=>s.id===id)||{id,n:'—'};
+const dur=a=>svc(a.svc).d;
+
+let mode=location.hash==='#reserver'?'client':'owner', tab='agenda', sel=todayS(), sf='all';
+let bk={svc:null,staff:null,date:null,time:null,tstaff:null,name:'',phone:'',done:null};
+
+/* ---------- disponibilités ---------- */
+function free(sid,date,t,d){
+  if(t<db.bTo*60&&t+d>db.bFrom*60)return false;
+  return !db.appts.some(a=>a.staff===sid&&a.date===date&&a.status!=='cancelled'&&a.start<t+d&&t<a.start+dur(a));
+}
+function slots(date,sid,svcId){
+  const d=svc(svcId).d,out=[];
+  if(dt(date).getDay()===0)return out;
+  const n=new Date(),nowMin=date===ds(n)?n.getHours()*60+n.getMinutes()+30:-1;
+  for(let t=db.open*60;t+d<=db.close*60;t+=30){
+    if(t<nowMin)continue;
+    const f=(sid==='any'?db.staff.map(s=>s.id):[sid]).find(x=>free(x,date,t,d));
+    if(f)out.push({t,staff:f});
+  }
+  return out;
+}
+const dayLabel=s=>s===todayS()?"aujourd'hui":s===ds(addDays(new Date(),1))?'demain':DL[dt(s).getDay()]+' '+dt(s).getDate()+'/'+pad(dt(s).getMonth()+1);
+
+/* ---------- messages WhatsApp ---------- */
+function waUrl(phone,text){let d=phone.replace(/\D/g,'');if(d.startsWith('0'))d=db.cc+d.slice(1);return'https://wa.me/'+d+'?text='+encodeURIComponent(text)}
+const remMsg=a=>`Bonjour ${a.name}, rappel de votre rendez-vous ${dayLabel(a.date)} à ${hm(a.start)} chez ${db.shop} (${svc(a.svc).n} avec ${stf(a.staff).n}).\nRépondez 1 pour CONFIRMER ou 2 pour ANNULER.`;
+
+/* ---------- vue CLIENT ---------- */
+function clientV(){
+  if(bk.done){
+    const a=bk.done;
+    return`<div class="hd"><h1>${esc(db.shop)}</h1><div class="sub">Réservation en ligne</div></div>
+    <div class="card done"><div class="ck">✓</div><h2 style="font-size:20px;margin:0 0 6px">Réservation envoyée</h2>
+    <div class="ss">${esc(svc(a.svc).n)} avec ${esc(stf(a.staff).n)}<br><b>${dayLabel(a.date)} à ${hm(a.start)}</b> · ${svc(a.svc).p} DH</div>
+    <div class="ss" style="margin-top:14px">Tu recevras ce message sur WhatsApp :</div><div class="msg">${esc(remMsg(a))}</div>
+    <button class="btn pri" data-a="seeowner">Voir le rendez-vous côté patron</button>
+    <button class="btn gr" style="width:100%;margin-top:10px" data-a="again">Faire une autre réservation</button></div>`;
+  }
+  const s=bk.svc&&svc(bk.svc);
+  let h=`<div class="hd"><h1>${esc(db.shop)}</h1><div class="sub">Réserve ton rendez-vous en 1 minute · ${esc(db.phone)}</div></div>
+  <div class="card"><h2><span class="n">1</span>Choisis ta prestation</h2>${db.services.map(x=>`<button class="opt ${bk.svc===x.id?'on':''}" data-a="bsvc" data-id="${x.id}"><div class="a"><b>${esc(x.n)}</b><small>${x.d} min</small></div><div class="pr">${x.p} DH</div></button>`).join('')}</div>`;
+  if(s){
+    h+=`<div class="card"><h2><span class="n">2</span>Avec qui ?</h2><div class="chips"><button class="ch ${bk.staff==='any'?'on':''}" data-a="bstf" data-id="any">Peu importe</button>${db.staff.map(x=>`<button class="ch ${bk.staff===x.id?'on':''}" data-a="bstf" data-id="${x.id}">${esc(x.n)}</button>`).join('')}</div></div>`;
+  }
+  if(s&&bk.staff){
+    const ds14=Array.from({length:14},(_,i)=>ds(addDays(new Date(),i)));
+    const sl=bk.date?slots(bk.date,bk.staff,bk.svc):[];
+    h+=`<div class="card"><h2><span class="n">3</span>Jour et heure</h2><div class="days">${ds14.map(d=>{const x=dt(d),ok=slots(d,bk.staff,bk.svc).length>0;
+      return`<button class="dy ${bk.date===d?'on':''}" ${ok?'':'disabled'} data-a="bdate" data-d="${d}"><small>${DJ[x.getDay()]}</small><b>${x.getDate()}</b></button>`}).join('')}</div>
+      ${bk.date?(sl.length?`<div class="slots">${sl.map(x=>`<button class="sl ${bk.time===x.t?'on':''}" data-a="btime" data-t="${x.t}" data-s="${x.staff}">${hm(x.t)}</button>`).join('')}</div>`:'<div class="empty" style="padding:14px">Plus de créneau ce jour-là.</div>'):''}</div>`;
+  }
+  if(s&&bk.time!=null){
+    h+=`<div class="card"><h2><span class="n">4</span>Tes coordonnées</h2>
+    <div class="sum"><b>${esc(s.n)}</b> avec ${esc(stf(bk.tstaff).n)}<br>${dayLabel(bk.date)} à ${hm(bk.time)} · ${s.p} DH</div>
+    <label>Nom</label><input class="field" id="bn" placeholder="Ton prénom et nom" value="${esc(bk.name)}" autocomplete="off">
+    <label>Téléphone WhatsApp</label><input class="field" id="bp" type="tel" inputmode="tel" placeholder="06 12 34 56 78" value="${esc(bk.phone)}">
+    <button class="btn pri" data-a="bconfirm">Confirmer la réservation</button>
+    <div class="ss" style="text-align:center;margin-top:10px">Aucun paiement en ligne. Un rappel t'est envoyé la veille.</div></div>`;
+  }
+  return h;
+}
+
+/* ---------- vue PATRON ---------- */
+const IC={
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  cut:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/>',
+  chart:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>'
+};
+const ic=k=>`<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
+function navV(){
+  const b=(k,i,l)=>`<button class="${tab===k?'on':''}" data-a="tab" data-t="${k}">${ic(i)}${l}</button>`;
+  return`<nav>${b('agenda','cal','Agenda')}${b('clients','users','Clients')}${b('services','cut','Services')}${b('stats','chart','Stats')}</nav>`;
+}
+const active=a=>a.status!=='cancelled';
+function agendaV(){
+  const list=db.appts.filter(a=>a.date===sel&&(sf==='all'||a.staff===sf)).sort((a,b)=>a.start-b.start);
+  const all=db.appts.filter(a=>a.date===sel&&active(a));
+  const ca=all.filter(a=>a.status!=='noshow').reduce((s,a)=>s+svc(a.svc).p,0);
+  const pend=all.filter(a=>a.status==='pending').length;
+  const week=Array.from({length:10},(_,i)=>ds(addDays(new Date(),i-1)));
+  const items=[...list];
+  const showBreak=dt(sel).getDay()!==0;
+  let h=`<div class="hd"><h1>${esc(db.shop)}</h1><div class="sub" style="text-transform:capitalize">${DL[dt(sel).getDay()]} ${dt(sel).getDate()}/${pad(dt(sel).getMonth()+1)}${sel===todayS()?" · aujourd'hui":''}</div>
+  <div class="kp"><div><b>${all.length}</b><span>Rendez-vous</span></div><div><b>${pend}</b><span>À confirmer</span></div><div><b>${ca}</b><span>DH prévus</span></div></div></div>
+  <div class="wk">${week.map(d=>{const x=dt(d),n=db.appts.filter(a=>a.date===d&&active(a)).length;return`<button class="wd ${sel===d?'on':''}" data-a="day" data-d="${d}"><small>${DJ[x.getDay()]}</small><b>${x.getDate()}</b><i class="${n?'':'z'}">${n||0}</i></button>`}).join('')}</div>
+  <div class="chips" style="padding:12px 14px 0"><button class="ch ${sf==='all'?'on':''}" data-a="sf" data-id="all">Toute l'équipe</button>${db.staff.map(s=>`<button class="ch ${sf===s.id?'on':''}" data-a="sf" data-id="${s.id}">${esc(s.n)}</button>`).join('')}</div>`;
+  let brk=false;
+  if(!list.length)h+=`<div class="empty">${dt(sel).getDay()===0?'Salon fermé le dimanche.':'Aucun rendez-vous ce jour-là.<br>Le lien de réservation est dans l\'onglet Services.'}</div>`;
+  list.forEach(a=>{
+    if(showBreak&&!brk&&a.start>=db.bFrom*60){brk=true;h+=`<div class="brk">Pause ${db.bFrom}h – ${db.bTo}h</div>`}
+    h+=apptV(a);
+  });
+  if(list.length&&showBreak&&!brk)h+=`<div class="brk">Pause ${db.bFrom}h – ${db.bTo}h</div>`;
+  return h+`<button class="fab" data-a="newappt">+ Rendez-vous</button>`;
+}
+function apptV(a){
+  const s=svc(a.svc),B=(st,l,c)=>`<button class="btn sm ${c}" data-a="st" data-id="${a.id}" data-s="${st}">${l}</button>`;
+  const rem=`<button class="btn sm wa" data-a="rem" data-id="${a.id}">Rappel WhatsApp</button>`;
+  let acts='';
+  if(a.status==='pending')acts=B('confirmed','Confirmer','ok')+rem+B('cancelled','Annuler','bad');
+  else if(a.status==='confirmed')acts=rem+B('done','Terminé','ok')+B('noshow','Absent','gr')+B('cancelled','Annuler','bad');
+  return`<div class="ap ${a.status}"><div class="tm"><b>${hm(a.start)}</b><span>${hm(a.start+s.d)}</span></div><div class="bd"><div class="nm">${esc(a.name)}</div><div class="ss">${esc(s.n)} · ${esc(stf(a.staff).n)} · ${s.p} DH</div>
+  <span class="chip ${a.status}">${STAT[a.status]}${a.status==='cancelled'?' · créneau libéré':''}</span>${acts?`<div class="acts">${acts}</div>`:''}</div></div>`;
+}
+
+function clientsData(){
+  const m={};
+  db.appts.forEach(a=>{
+    const c=m[a.phone]||(m[a.phone]={phone:a.phone,name:a.name,visits:0,no:0,last:null,next:null,list:[]});
+    c.name=a.name;c.list.push(a);
+    if(a.status==='done'){c.visits++;if(!c.last||a.date>c.last)c.last=a.date}
+    if(a.status==='noshow')c.no++;
+    if((a.status==='pending'||a.status==='confirmed')&&a.date>=todayS()&&(!c.next||a.date<c.next))c.next=a.date;
+  });
+  return Object.values(m);
+}
+function clientsV(){
+  const C=clientsData().sort((a,b)=>(b.last||'').localeCompare(a.last||''));
+  const lost=C.filter(c=>c.last&&days(c.last)>42&&!c.next);
+  const sub=c=>c.next?`Prochain RDV : ${dayLabel(c.next)}`:c.last?`Dernière visite il y a ${days(c.last)} j`:'Nouveau client';
+  return`<div class="hd"><h1>Clients</h1><div class="sub">${C.length} clients · ${lost.length} à relancer</div></div>
+  ${lost.length?`<div class="sec">À relancer · absents depuis 6 semaines</div><div class="list">${lost.map(c=>`<div class="row">${av(c.name)}<div class="info"><div class="nm">${esc(c.name)}</div><div class="ss">Dernière visite il y a ${days(c.last)} j</div></div><button class="btn sm wa" data-a="relance" data-p="${c.phone}">Relancer</button></div>`).join('')}</div>`:''}
+  <div class="sec">Tous les clients</div><div class="list">${C.map(c=>`<div class="row" data-a="cfiche" data-p="${c.phone}">${av(c.name)}<div class="info"><div class="nm">${esc(c.name)}</div><div class="ss">${esc(sub(c))}</div></div><div style="text-align:right;font-size:13px"><b>${c.visits}</b> visites${c.no?`<br><span style="color:var(--bad);font-weight:700">${c.no} absence${c.no>1?'s':''}</span>`:''}</div></div>`).join('')}</div>`;
+}
+function servicesV(){
+  const link=location.href.split('#')[0]+'#reserver';
+  return`<div class="hd"><h1>Services & rappels</h1><div class="sub">Ce que tes clients peuvent réserver</div></div>
+  <div class="card"><h2>Ton lien de réservation</h2><div class="ss" style="margin:-6px 0 10px">À mettre dans ta bio Instagram, Google Maps et ton statut WhatsApp.</div>
+    <div class="sum" style="word-break:break-all;font-size:13px">${esc(link)}</div><button class="btn pri" data-a="copy">Copier le lien</button></div>
+  <div class="card"><h2>Prestations</h2>${db.services.map(s=>`<div class="tg"><div><b>${esc(s.n)}</b><div class="ss">${s.d} min · ${s.p} DH</div></div><button class="btn sm bad" data-a="delsvc" data-id="${s.id}">Retirer</button></div>`).join('')}
+    <button class="btn sm gr" style="width:100%;margin-top:6px" data-a="addsvc">+ Ajouter une prestation</button></div>
+  <div class="card"><h2>Équipe</h2>${db.staff.map(s=>`<div class="tg"><b>${esc(s.n)}</b><button class="btn sm bad" data-a="delstf" data-id="${s.id}">Retirer</button></div>`).join('')}
+    <button class="btn sm gr" style="width:100%;margin-top:6px" data-a="addstf">+ Ajouter un coiffeur</button></div>
+  <div class="card"><h2>Rappels automatiques</h2>
+    <div class="tg"><div><b>La veille à 18h</b><div class="ss">Avec boutons Confirmer / Annuler</div></div><button class="sw ${db.auto.eve?'on':''}" data-a="auto" data-k="eve" aria-label="veille"></button></div>
+    <div class="tg"><div><b>2 heures avant</b><div class="ss">Dernier rappel avant le rendez-vous</div></div><button class="sw ${db.auto.h2?'on':''}" data-a="auto" data-k="h2" aria-label="2h"></button></div>
+    <div class="ss">Dans le prototype, le bouton « Rappel WhatsApp » ouvre le message prêt à envoyer. Dans la vraie version, il part tout seul.</div></div>
+  <div class="card"><button class="btn sm gr" style="width:100%" data-a="reset">Réinitialiser la démo</button></div>`;
+}
+function statsV(){
+  const now=new Date(),mk=ds(now).slice(0,7),from=ds(addDays(now,-60)),td=todayS();
+  const past=db.appts.filter(a=>a.date>=from&&a.date<=td);
+  const done=past.filter(a=>a.status==='done'),no=past.filter(a=>a.status==='noshow');
+  const rate=done.length+no.length?Math.round(no.length/(done.length+no.length)*100):0;
+  const lost=no.reduce((s,a)=>s+svc(a.svc).p,0);
+  const mo=db.appts.filter(a=>a.date.startsWith(mk)&&a.status==='done');
+  const ca=mo.reduce((s,a)=>s+svc(a.svc).p,0);
+  const wd=[1,2,3,4,5,6].map(d=>({d,n:db.appts.filter(a=>active(a)&&dt(a.date).getDay()===d).length}));
+  const mx=Math.max(1,...wd.map(x=>x.n));
+  return`<div class="hd"><h1>Statistiques</h1><div class="sub">Les 60 derniers jours</div></div>
+  <div class="card"><h2>Rendez-vous manqués</h2><div class="big" style="color:var(--bad)">${lost} DH perdus</div>
+    <div class="ss">${no.length} absence${no.length>1?'s':''} sur ${done.length+no.length} rendez-vous · taux d'absence <b>${rate} %</b></div>
+    <div class="sum" style="margin:12px 0 0">Les rappels WhatsApp servent à faire baisser ce chiffre. Avec seulement 3 absences évitées par mois, l'abonnement est déjà remboursé.</div></div>
+  <div class="card"><h2>Chiffre d'affaires du mois</h2><div class="big">${ca} DH</div><div class="ss">${mo.length} prestations terminées</div></div>
+  <div class="card"><h2>Jours les plus chargés</h2><div class="bars">${wd.map(x=>`<div><i style="height:${Math.round(x.n/mx*88)}px"></i><small>${DJ[x.d]}</small></div>`).join('')}</div></div>`;
+}
+
+function render(){
+  $('#mC').className=mode==='client'?'on':'';$('#mO').className=mode==='owner'?'on':'';
+  if(mode==='client'){$('#app').innerHTML=clientV();return}
+  const b=tab==='agenda'?agendaV():tab==='clients'?clientsV():tab==='services'?servicesV():statsV();
+  $('#app').innerHTML=b+navV();
+}
+
+/* ---------- formulaires ---------- */
+function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet">${html}</div>`;m.onclick=e=>{if(e.target===m)m.remove()};document.body.appendChild(m);return m}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+function newAppt(){
+  const m=modal(`<h2>Nouveau rendez-vous</h2>
+  <label>Nom du client</label><input class="field" id="nn" placeholder="Nom" autocomplete="off">
+  <label>Téléphone</label><input class="field" id="np" type="tel" placeholder="06 12 34 56 78">
+  <label>Prestation</label><select class="field" id="ns">${db.services.map(s=>`<option value="${s.id}">${esc(s.n)} · ${s.d} min · ${s.p} DH</option>`).join('')}</select>
+  <label>Coiffeur</label><select class="field" id="nf">${db.staff.map(s=>`<option value="${s.id}" ${s.id===sf?'selected':''}>${esc(s.n)}</option>`).join('')}</select>
+  <label>Date</label><input class="field" id="nd" type="date" value="${sel}">
+  <label>Heure</label><select class="field" id="nt"></select>
+  <button class="btn pri" id="ok">Ajouter à l'agenda</button>`);
+  const fill=()=>{const sl=slots(m.querySelector('#nd').value,m.querySelector('#nf').value,m.querySelector('#ns').value);
+    m.querySelector('#nt').innerHTML=sl.length?sl.map(x=>`<option value="${x.t}">${hm(x.t)}</option>`).join(''):'<option value="">Aucun créneau</option>'};
+  ['#nd','#nf','#ns'].forEach(s=>m.querySelector(s).onchange=fill);fill();
+  m.querySelector('#ok').onclick=()=>{
+    const name=m.querySelector('#nn').value.trim(),phone=m.querySelector('#np').value.trim(),t=m.querySelector('#nt').value;
+    if(!name||!phone)return alert('Nom et téléphone obligatoires.');
+    if(t==='')return alert('Aucun créneau libre : choisis un autre jour ou coiffeur.');
+    const a={id:uid(),date:m.querySelector('#nd').value,start:+t,svc:m.querySelector('#ns').value,staff:m.querySelector('#nf').value,name,phone,status:'confirmed'};
+    db.appts.push(a);save();sel=a.date;m.remove();render();toast('Rendez-vous ajouté');
+  };
+}
+function fiche(phone){
+  const c=clientsData().find(x=>x.phone===phone);
+  const m=modal(`<h2>${esc(c.name)}</h2><div class="ss" style="margin:-8px 0 12px">${esc(c.phone)} · ${c.visits} visites${c.no?' · '+c.no+' absence(s)':''}</div>
+  <label>Notes (coupe habituelle, allergies…)</label><textarea class="field" id="nt" rows="3" placeholder="Ex : dégradé 2 sur les côtés">${esc(db.notes[phone]||'')}</textarea>
+  <div class="acts" style="margin:0 0 14px"><a class="btn sm wa" style="text-decoration:none" target="_blank" href="${waUrl(c.phone,'Bonjour '+c.name+',')}">WhatsApp</a><a class="btn sm gr" style="text-decoration:none" href="tel:${esc(c.phone)}">Appeler</a></div>
+  <label>Historique</label><div class="list" style="margin:0">${c.list.sort((a,b)=>b.date.localeCompare(a.date)||b.start-a.start).slice(0,8).map(a=>`<div class="row"><div class="info"><div class="nm">${esc(svc(a.svc).n)}</div><div class="ss">${dayLabel(a.date)} · ${hm(a.start)} · ${esc(stf(a.staff).n)}</div></div><span class="chip ${a.status}" style="margin:0">${STAT[a.status]}</span></div>`).join('')}</div>`);
+  m.querySelector('#nt').onchange=e=>{db.notes[phone]=e.target.value;save();toast('Note enregistrée')};
+}
+
+/* ---------- actions ---------- */
+function act(a,d){
+  switch(a){
+    case'mode':mode=d.m;history.replaceState(null,'',d.m==='client'?'#reserver':location.pathname);render();return window.scrollTo(0,0);
+    case'tab':tab=d.t;render();return window.scrollTo(0,0);
+    case'day':sel=d.d;return render();
+    case'sf':sf=d.id;return render();
+    case'newappt':return newAppt();
+    case'st':{const x=db.appts.find(z=>z.id===d.id);x.status=d.s;save();render();return toast(d.s==='cancelled'?'Rendez-vous annulé, créneau libéré':'Statut mis à jour')}
+    case'rem':{const x=db.appts.find(z=>z.id===d.id);return window.open(waUrl(x.phone,remMsg(x)),'_blank')}
+    case'relance':{const c=clientsData().find(x=>x.phone===d.p);return window.open(waUrl(c.phone,`Bonjour ${c.name}, ça fait un moment qu'on ne t'a pas vu chez ${db.shop}. Tu veux réserver un créneau ? Voici le lien : ${location.href.split('#')[0]}#reserver`),'_blank')}
+    case'cfiche':return fiche(d.p);
+    case'copy':{const l=location.href.split('#')[0]+'#reserver';try{navigator.clipboard.writeText(l)}catch(e){}return toast('Lien copié')}
+    case'auto':db.auto[d.k]=!db.auto[d.k];save();return render();
+    case'delsvc':if(confirm('Retirer cette prestation ?')){db.services=db.services.filter(s=>s.id!==d.id);save();render()}return;
+    case'delstf':if(db.staff.length<2)return alert('Garde au moins une personne dans l\'équipe.');if(confirm('Retirer cette personne ?')){db.staff=db.staff.filter(s=>s.id!==d.id);save();render()}return;
+    case'addsvc':{const n=prompt('Nom de la prestation :');if(!n)return;const du=parseInt(prompt('Durée en minutes (multiple de 30) :','30'),10),p=parseFloat(prompt('Prix en DH :','50'));
+      if(!(du>0)||!(p>=0))return alert('Durée ou prix invalide.');db.services.push({id:uid(),n:n.trim(),d:Math.max(30,Math.round(du/30)*30),p});save();return render()}
+    case'addstf':{const n=prompt('Prénom du coiffeur :');if(!n)return;db.staff.push({id:uid(),n:n.trim()});save();return render()}
+    case'reset':if(confirm('Remettre les données de démonstration ?')){db=seed();save();sel=todayS();render()}return;
+    /* client */
+    case'bsvc':bk.svc=d.id;bk.time=null;bk.date=null;if(bk.staff)autoDate();return render();
+    case'bstf':bk.staff=d.id;bk.time=null;autoDate();return render();
+    case'bdate':bk.date=d.d;bk.time=null;return render();
+    case'btime':bk.time=+d.t;bk.tstaff=d.s;render();return setTimeout(()=>{const e=$('#bn');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},50);
+    case'bconfirm':{
+      const name=bk.name.trim(),phone=bk.phone.trim();
+      if(!name)return alert('Entre ton nom.');
+      if(phone.replace(/\D/g,'').length<8)return alert('Entre un numéro de téléphone valide.');
+      if(!free(bk.tstaff,bk.date,bk.time,svc(bk.svc).d))return alert("Ce créneau vient d'être pris, choisis-en un autre.");
+      const x={id:uid(),date:bk.date,start:bk.time,svc:bk.svc,staff:bk.tstaff,name,phone,status:'pending'};
+      db.appts.push(x);save();bk={svc:null,staff:null,date:null,time:null,tstaff:null,name:'',phone:'',done:x};render();return window.scrollTo(0,0)}
+    case'again':bk={svc:null,staff:null,date:null,time:null,tstaff:null,name:'',phone:'',done:null};return render();
+    case'seeowner':sel=bk.done.date;tab='agenda';sf='all';mode='owner';bk.done=null;history.replaceState(null,'',location.pathname);render();return window.scrollTo(0,0);
+  }
+}
+function autoDate(){
+  for(let i=0;i<14;i++){const d=ds(addDays(new Date(),i));if(slots(d,bk.staff,bk.svc).length){bk.date=d;return}}
+  bk.date=null;
+}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el)act(el.dataset.a,el.dataset)});
+document.addEventListener('input',e=>{if(e.target.id==='bn')bk.name=e.target.value;if(e.target.id==='bp')bk.phone=e.target.value});
+render();
+</script>
+</body>
+</html>
