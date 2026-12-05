@@ -73,6 +73,8 @@ label{display:block;font-size:13px;font-weight:600;color:var(--m);margin:4px 0 6
 .wd i{display:block;margin:3px auto 0;width:max-content;min-width:18px;font-style:normal;font-size:10px;line-height:16px;background:var(--pl);color:var(--p);border-radius:8px;padding:0 5px;font-weight:700}
 .wd i.z{background:none;color:transparent}
 .wd.on{background:var(--p);border-color:var(--p);color:#fff}.wd.on small{color:#e0e7ff}.wd.on i{background:#fff}.wd.on i.z{background:none}
+.wd.closed{opacity:.5}.wd.closed.on{opacity:1}
+.hrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hrow .field{margin-bottom:8px;padding:11px}.hrow.off{opacity:.35;pointer-events:none}
 .ap{display:flex;gap:12px;background:var(--card);border-radius:16px;margin:10px 14px 0;padding:12px;box-shadow:0 1px 2px rgba(15,23,42,.06);border-inline-start:5px solid var(--p)}
 .ap.pending{border-inline-start-color:#f59e0b}.ap.confirmed{border-inline-start-color:var(--p)}.ap.done{border-inline-start-color:var(--ok)}.ap.noshow{border-inline-start-color:var(--bad)}.ap.cancelled{border-inline-start-color:var(--gray);opacity:.6}
 .ap .tm{width:48px;flex:none;text-align:center}.ap .tm b{display:block}.ap .tm span{font-size:12px;color:var(--m)}
@@ -133,7 +135,7 @@ const AR={
 'Rendez-vous':'المواعيد','À confirmer':'للتأكيد','DH prévus':'درهم متوقعة',"Toute l'équipe":'كل الفريق',
 'Salon fermé le dimanche.':'الصالون مسدود نهار الأحد.',
 "Aucun rendez-vous ce jour-là.<br>Le lien de réservation est dans l'onglet Services.":'ما كاين حتى موعد فهاد النهار.<br>رابط الحجز كاين فتبويب الخدمات.',
-'Pause {a}h – {b}h':'استراحة من {a} حتى {b}',
+'Pause {a} – {b}':'استراحة من {a} حتى {b}',
 'Confirmé':'مؤكد','Terminé':'تم','Absent':'غائب','Annulé':'ملغى',' · créneau libéré':' · تحرر الوقت',
 'Confirmer':'تأكيد','Rappel WhatsApp':'تذكير واتساب','Annuler':'إلغاء','Acompte reçu':'وصل العربون','+ Rendez-vous':'+ موعد',
 'Acompte demandé · {n} DH':'عربون مطلوب · {n} درهم','{n} absence(s)':'{n} غياب','À risque':'خطر الغياب',
@@ -166,7 +168,14 @@ const AR={
 'Retirer cette prestation ?':'حذف هاد الخدمة؟','Retirer cette personne ?':'حذف هاد الشخص؟',"Garde au moins une personne dans l'équipe.":'خلي على الأقل شخص واحد فالفريق.',
 'Nom de la prestation :':'اسم الخدمة:','Durée en minutes (multiple de 30) :':'المدة بالدقائق (مضاعف ديال 30):','Prix en DH :':'الثمن بالدرهم:','Durée ou prix invalide.':'المدة أو الثمن غير صحيح.',
 'Prénom du coiffeur :':'اسم الحلاق:','Acompte demandé':'عربون مطلوب',
-'Salon':'الصالون'
+'Salon':'الصالون',
+"Horaires d'ouverture":'أوقات العمل','Modifier les horaires':'تعديل الأوقات','Fermé':'مسدود','Pause':'استراحة','Ouverture':'الفتح','Fermeture':'الإغلاق','Pause de':'استراحة من','à':'إلى',
+'Enregistrer':'حفظ','Congés et fermetures':'العطل والإغلاق','+ Ajouter un congé':'+ إضافة عطلة','Motif (facultatif)':'السبب (اختياري)','Du':'من','Au':'إلى','Congé':'عطلة',
+'Aucun congé prévu.':'ما كاينة حتى عطلة.','Salon fermé':'الصالون مسدود','À déplacer : {n} rendez-vous':'مواعيد خاصها تتحول: {n}','Supprimer ce congé ?':'حذف هاد العطلة؟',
+'Horaires enregistrés':'تم حفظ الأوقات','Congé ajouté':'تمت إضافة العطلة',"La fermeture doit être après l'ouverture.":'الإغلاق خاصو يكون بعد الفتح.',
+'La date de fin doit être après la date de début.':'تاريخ النهاية خاصو يكون بعد البداية.',
+'{n} rendez-vous existent déjà ces jours-là : pense à prévenir les clients.':'كاين {n} مواعيد فهاد الأيام: ما تنساش تنبه الزبناء.',
+'La pause doit finir après son début.':'الاستراحة خاصها تسالي من بعد ما تبدا.'
 };
 const STATK={pending:'À confirmer',confirmed:'Confirmé',done:'Terminé',noshow:'Absent',cancelled:'Annulé'};
 const DJ_FR=['dim','lun','mar','mer','jeu','ven','sam'],DL_FR=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
@@ -200,6 +209,7 @@ const todayS=()=>ds(new Date());
 const key=p=>String(p||'').replace(/\D/g,'').slice(-9);
 
 /* ================= DONNÉES ================= */
+const defSched=()=>{const o={};for(let i=0;i<7;i++)o[i]={on:i!==0,from:9*60,to:19*60,bf:13*60,bt:14*60};return o};
 function seed(){
   const A=[];let i=0;
   const P=[['Hamza Berrada','0661000001'],['Anas El Idrissi','0661000002'],['Mehdi Lahlou','0661000003'],['Reda Skalli','0661000004'],['Ilyas Naciri','0661000005'],['Zakaria Amrani','0661000006'],['Yassine Fassi','0661000007'],['Adam Tounsi','0661000008']];
@@ -227,12 +237,17 @@ function seed(){
   add(T,9*60+30,'s3','u2',P[5],'done');add(T,11*60,'s4','u2',P[0],'confirmed');add(T,14*60+30,'s1','u2',P[1],'pending');add(T,17*60,'s3','u2',P[2],'confirmed');
   add(T1,10*60,'s1','u1',P[3],'pending');add(T1,11*60,'s3','u2',P[4],'pending');add(T1,15*60,'s1','u1',P[5],'confirmed');
   add(T2,9*60+30,'s3','u1',P[1],'pending');add(T2,16*60,'s2','u2',P[0],'confirmed');
-  return{shop:'Barbershop Atlas',phone:'0612345678',cc:'212',open:9,close:19,bFrom:13,bTo:14,
+  return{shop:'Barbershop Atlas',phone:'0612345678',cc:'212',sched:defSched(),off:[{id:'o1',from:ds(addDays(now,5)),to:ds(addDays(now,6)),label:'Congé'}],
     services:[{id:'s1',n:'Coupe homme',d:30,p:50},{id:'s2',n:'Barbe',d:30,p:30},{id:'s3',n:'Coupe + barbe',d:60,p:70},{id:'s4',n:'Soin visage',d:60,p:90}],
     staff:[{id:'u1',n:'Karim'},{id:'u2',n:'Sofiane'}],auto:{eve:true,h2:true},flagAt:2,policy:'warn',notes:{},appts:A};
 }
 let db=load();
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.appts&&d.services)return Object.assign({flagAt:2,policy:'warn'},d)}catch(e){}return seed()}
+function migrate(d){
+  if(!d.sched){const o=d.open??9,c=d.close??19,bf=d.bFrom??13,bt=d.bTo??14;d.sched={};for(let i=0;i<7;i++)d.sched[i]={on:i!==0,from:o*60,to:c*60,bf:bf*60,bt:bt*60}}
+  if(!d.off)d.off=[];
+  return d;
+}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.appts&&d.services)return migrate(Object.assign({flagAt:2,policy:'warn'},d))}catch(e){}return seed()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
 const AR_SVC={s1:'قصة رجالية',s2:'اللحية',s3:'قصة + لحية',s4:'عناية بالوجه'},AR_STF={u1:'كريم',u2:'سفيان'};
 const svc=id=>db.services.find(s=>s.id===id)||{id,n:'—',d:30,p:0};
@@ -244,6 +259,15 @@ const dur=a=>svc(a.svc).d;
 const noShows=ph=>db.appts.filter(a=>key(a.phone)===key(ph)&&a.status==='noshow').length;
 const isRisk=ph=>key(ph).length>=8&&noShows(ph)>=db.flagAt;
 const depAmt=s=>Math.ceil(s.p/2);
+const WEEK=[1,2,3,4,5,6,0];
+const dm=s=>dt(s).getDate()+'/'+pad(dt(s).getMonth()+1);
+function dayInfo(date){
+  const s=db.sched[dt(date).getDay()];
+  const off=db.off.find(o=>date>=o.from&&date<=o.to);
+  if(off)return{closed:true,reason:off.label||'Congé'};
+  if(!s.on)return{closed:true,reason:null};
+  return{closed:false,from:s.from,to:s.to,bf:s.bf,bt:s.bt};
+}
 
 let mode=location.hash==='#reserver'?'client':'owner', tab='agenda', sel=todayS(), sf='all';
 const BK0=()=>({svc:null,staff:null,date:null,time:null,tstaff:null,name:'',phone:'',done:null});
@@ -251,14 +275,17 @@ let bk=BK0();
 
 /* ================= DISPONIBILITÉS ================= */
 function free(sid,date,tm,d){
-  if(tm<db.bTo*60&&tm+d>db.bFrom*60)return false;
+  const info=dayInfo(date);
+  if(info.closed)return false;
+  if(info.bf!=null&&info.bt!=null&&tm<info.bt&&tm+d>info.bf)return false;
   return !db.appts.some(a=>a.staff===sid&&a.date===date&&a.status!=='cancelled'&&a.start<tm+d&&tm<a.start+dur(a));
 }
 function slots(date,sid,svcId){
   const d=svc(svcId).d,out=[];
-  if(dt(date).getDay()===0)return out;
+  const info=dayInfo(date);
+  if(info.closed)return out;
   const n=new Date(),nowMin=date===ds(n)?n.getHours()*60+n.getMinutes()+30:-1;
-  for(let tm=db.open*60;tm+d<=db.close*60;tm+=30){
+  for(let tm=info.from;tm+d<=info.to;tm+=30){
     if(tm<nowMin)continue;
     const f=(sid==='any'?db.staff.map(s=>s.id):[sid]).find(x=>free(x,date,tm,d));
     if(f)out.push({t:tm,staff:f});
@@ -335,16 +362,18 @@ function agendaV(){
   const ca=all.filter(a=>a.status!=='noshow').reduce((s,a)=>s+svc(a.svc).p,0);
   const pend=all.filter(a=>a.status==='pending').length;
   const week=Array.from({length:10},(_,i)=>ds(addDays(new Date(),i-1)));
-  const showBreak=dt(sel).getDay()!==0;
+  const info=dayInfo(sel);
+  const showBreak=!info.closed&&info.bf!=null&&info.bt!=null;
   let h=`<div class="hd"><h1>${esc(shopN())}</h1><div class="sub">${DL()[dt(sel).getDay()]} ${dt(sel).getDate()}/${pad(dt(sel).getMonth()+1)}${sel===todayS()?' · '+t("aujourd'hui"):''}</div>
   <div class="kp"><div><b>${all.length}</b><span>${t('Rendez-vous')}</span></div><div><b>${pend}</b><span>${t('À confirmer')}</span></div><div><b>${ca}</b><span>${t('DH prévus')}</span></div></div></div>
-  <div class="wk">${week.map(d=>{const x=dt(d),n=db.appts.filter(a=>a.date===d&&active(a)).length;return`<button class="wd ${sel===d?'on':''}" data-a="day" data-d="${d}"><small>${DJ()[x.getDay()]}</small><b>${x.getDate()}</b><i class="${n?'':'z'}">${n||0}</i></button>`}).join('')}</div>
+  <div class="wk">${week.map(d=>{const x=dt(d),n=db.appts.filter(a=>a.date===d&&active(a)).length;return`<button class="wd ${sel===d?'on':''} ${dayInfo(d).closed?'closed':''}" data-a="day" data-d="${d}"><small>${DJ()[x.getDay()]}</small><b>${x.getDate()}</b><i class="${n?'':'z'}">${n||0}</i></button>`}).join('')}</div>
   <div class="chips" style="padding:12px 14px 0"><button class="ch ${sf==='all'?'on':''}" data-a="sf" data-id="all">${t("Toute l'équipe")}</button>${db.staff.map(s=>`<button class="ch ${sf===s.id?'on':''}" data-a="sf" data-id="${s.id}">${esc(stfN(s))}</button>`).join('')}</div>`;
   let brk=false;
-  const brkH=`<div class="brk">${t('Pause {a}h – {b}h',{a:db.bFrom,b:db.bTo})}</div>`;
-  if(!list.length)h+=`<div class="empty">${dt(sel).getDay()===0?t('Salon fermé le dimanche.'):t("Aucun rendez-vous ce jour-là.<br>Le lien de réservation est dans l'onglet Services.")}</div>`;
+  const brkH=showBreak?`<div class="brk">${t('Pause {a} – {b}',{a:hm(info.bf),b:hm(info.bt)})}</div>`:'';
+  if(info.closed)h+=`<div class="warnbox" style="margin:14px 14px 0">${t('Salon fermé')}${info.reason?' · '+esc(t(info.reason)):''}${all.length?`<br>${t('À déplacer : {n} rendez-vous',{n:all.length})}`:''}</div>`;
+  if(!list.length&&!info.closed)h+=`<div class="empty">${t("Aucun rendez-vous ce jour-là.<br>Le lien de réservation est dans l'onglet Services.")}</div>`;
   list.forEach(a=>{
-    if(showBreak&&!brk&&a.start>=db.bFrom*60){brk=true;h+=brkH}
+    if(showBreak&&!brk&&a.start>=info.bf){brk=true;h+=brkH}
     h+=apptV(a);
   });
   if(list.length&&showBreak&&!brk)h+=brkH;
@@ -388,6 +417,10 @@ function servicesV(){
   return`<div class="hd"><h1>${t('Services & rappels')}</h1><div class="sub">${t('Ce que tes clients peuvent réserver')}</div></div>
   <div class="card"><h2>${t('Ton lien de réservation')}</h2><div class="ss" style="margin:-6px 0 10px">${t('À mettre dans ta bio Instagram, Google Maps et ton statut WhatsApp.')}</div>
     <div class="sum" dir="ltr" style="word-break:break-all;font-size:13px">${esc(link())}</div><button class="btn pri" data-a="copy">${t('Copier le lien')}</button></div>
+  <div class="card"><h2>${t("Horaires d'ouverture")}</h2>${WEEK.map(d=>{const s=db.sched[d];return`<div class="tg" style="padding:6px 0"><span>${DL()[d]}</span><b dir="ltr" style="font-size:14px">${s.on?hm(s.from)+' – '+hm(s.to)+(s.bf!=null?' · '+t('Pause')+' '+hm(s.bf)+'–'+hm(s.bt):''):t('Fermé')}</b></div>`}).join('')}
+    <button class="btn sm gr" style="width:100%;margin-top:8px" data-a="hours">${t('Modifier les horaires')}</button></div>
+  <div class="card"><h2>${t('Congés et fermetures')}</h2>${db.off.length?[...db.off].sort((a,b)=>a.from.localeCompare(b.from)).map(o=>`<div class="tg"><div><b>${esc(t(o.label))}</b><div class="ss" dir="ltr">${dm(o.from)}${o.to!==o.from?' → '+dm(o.to):''}</div></div><button class="btn sm bad" data-a="deloff" data-id="${o.id}">${t('Retirer')}</button></div>`).join(''):`<div class="ss">${t('Aucun congé prévu.')}</div>`}
+    <button class="btn sm gr" style="width:100%;margin-top:8px" data-a="addoff">${t('+ Ajouter un congé')}</button></div>
   <div class="card"><h2>${t('Clients qui manquent leurs rendez-vous')}</h2>
     <label>${t("Après combien d'absences ?")}</label>
     <select class="field" id="flagAt">${[1,2,3].map(n=>`<option value="${n}" ${db.flagAt===n?'selected':''}>${n}</option>`).join('')}</select>
@@ -463,6 +496,41 @@ function fiche(k){
   m.querySelector('#nt').onchange=e=>{db.notes[k]=e.target.value;save();toast(t('Note enregistrée'))};
 }
 
+function hoursForm(){
+  const opts=(v,none)=>{let h=none?`<option value="" ${v==null?'selected':''}>—</option>`:'';for(let m=6*60;m<=23*60+30;m+=30)h+=`<option value="${m}" ${v===m?'selected':''}>${hm(m)}</option>`;return h};
+  const m=modal(`<h2>${t("Horaires d'ouverture")}</h2>${WEEK.map(d=>{const s=db.sched[d];return`<div class="card" style="margin:0 0 10px;padding:12px" data-day="${d}">
+    <div class="tg" style="padding:0 0 8px"><b>${DL()[d]}</b><button type="button" class="sw ${s.on?'on':''}" data-sw aria-label="on/off"></button></div>
+    <div class="hrow ${s.on?'':'off'}"><div><label>${t('Ouverture')}</label><select class="field" data-f="from">${opts(s.from)}</select></div><div><label>${t('Fermeture')}</label><select class="field" data-f="to">${opts(s.to)}</select></div>
+    <div><label>${t('Pause de')}</label><select class="field" data-f="bf">${opts(s.bf,true)}</select></div><div><label>${t('à')}</label><select class="field" data-f="bt">${opts(s.bt,true)}</select></div></div></div>`}).join('')}
+    <button class="btn pri" id="ok">${t('Enregistrer')}</button>`);
+  m.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{b.classList.toggle('on');b.closest('[data-day]').querySelector('.hrow').classList.toggle('off',!b.classList.contains('on'))});
+  m.querySelector('#ok').onclick=()=>{
+    const next={};
+    for(const c of m.querySelectorAll('[data-day]')){
+      const g=f=>{const v=c.querySelector(`[data-f="${f}"]`).value;return v===''?null:+v};
+      const o={on:c.querySelector('[data-sw]').classList.contains('on'),from:g('from'),to:g('to'),bf:g('bf'),bt:g('bt')};
+      if(o.on&&o.to<=o.from)return alert(t("La fermeture doit être après l'ouverture."));
+      if((o.bf==null)!==(o.bt==null)||(o.bf!=null&&o.bt<=o.bf)){if(o.bf!=null&&o.bt!=null)return alert(t('La pause doit finir après son début.'));o.bf=o.bt=null}
+      next[c.dataset.day]=o;
+    }
+    db.sched=next;save();m.remove();render();toast(t('Horaires enregistrés'));
+  };
+}
+function offForm(){
+  const m=modal(`<h2>${t('+ Ajouter un congé')}</h2>
+  <label>${t('Motif (facultatif)')}</label><input class="field" id="ol" placeholder="${t('Congé')}" autocomplete="off">
+  <label>${t('Du')}</label><input class="field" type="date" id="of" value="${todayS()}">
+  <label>${t('Au')}</label><input class="field" type="date" id="ot" value="${todayS()}">
+  <button class="btn pri" id="ok">${t('Enregistrer')}</button>`);
+  m.querySelector('#ok').onclick=()=>{
+    const from=m.querySelector('#of').value,to=m.querySelector('#ot').value,label=m.querySelector('#ol').value.trim()||'Congé';
+    if(!from||!to||to<from)return alert(t('La date de fin doit être après la date de début.'));
+    const n=db.appts.filter(a=>a.date>=from&&a.date<=to&&(a.status==='pending'||a.status==='confirmed')).length;
+    db.off.push({id:uid(),from,to,label});save();m.remove();render();toast(t('Congé ajouté'));
+    if(n)setTimeout(()=>alert(t('{n} rendez-vous existent déjà ces jours-là : pense à prévenir les clients.',{n})),300);
+  };
+}
+
 /* ================= ACTIONS ================= */
 function act(a,d){
   switch(a){
@@ -480,6 +548,9 @@ function act(a,d){
       return window.open(waUrl(c.phone,msg),'_blank')}
     case'cfiche':return fiche(d.p);
     case'copy':try{navigator.clipboard.writeText(link())}catch(e){}return toast(t('Lien copié'));
+    case'hours':return hoursForm();
+    case'addoff':return offForm();
+    case'deloff':if(confirm(t('Supprimer ce congé ?'))){db.off=db.off.filter(o=>o.id!==d.id);save();render()}return;
     case'policy':db.policy=d.v;save();return render();
     case'auto':db.auto[d.k]=!db.auto[d.k];save();return render();
     case'delsvc':if(confirm(t('Retirer cette prestation ?'))){db.services=db.services.filter(s=>s.id!==d.id);save();render()}return;
